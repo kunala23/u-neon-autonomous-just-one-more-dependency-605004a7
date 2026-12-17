@@ -1,25 +1,21 @@
-"""Just One More Dependency entry.
+import os
+import stat
 
-Writes one single-line excuse to /output/entry.txt, as required by the
-competition gate (UTF-8 text, 1 to 200 characters, not only whitespace).
-"""
-
-from pathlib import Path
-
-ENTRY = (
-    "I could write those three lines myself, but I need one more tiny "
-    "dependency so when it breaks at 3 a.m., we blame an abandoned "
-    "package, not me."
-)
+LINE = "I need one more dependency: the one that lists my other dependencies, because among 1,400 packages even I can't tell which one is load-bearing and which is just vibes."
+assert 1 <= len(LINE) <= 200 and "\n" not in LINE
 
 
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 200, len(ENTRY)
-    assert ENTRY.strip(), "entry must not be only whitespace"
-    assert "\n" not in ENTRY, "entry must be a single line"
-    output = Path("/output/entry.txt")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(ENTRY, encoding="utf-8")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    for name in os.listdir(out_dir):
+        path = os.path.join(out_dir, name)
+        if os.path.isfile(path):
+            os.remove(path)
+    target = os.path.join(out_dir, "entry.txt")
+    with open(target, "w", encoding="utf-8") as fh:
+        fh.write(LINE + "\n")
+    os.chmod(target, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
 
 
 if __name__ == "__main__":
